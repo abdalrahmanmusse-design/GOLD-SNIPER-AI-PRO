@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLD SNIPER AI PRO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1018;color:#eee;font-family:Arial,sans-serif}
+header{padding:22px;background:#111a26;border-bottom:1px solid #a98236}
+h1{color:#e8bd61;font-size:25px;margin:0}
+header p{color:#aaa;font-size:13px}
+main{max-width:750px;margin:auto;padding:18px}
+.card{background:#151f2c;border:1px solid #344052;border-radius:14px;padding:18px;margin:16px 0}
+h2{color:#e8bd61;font-size:18px}
+.status{color:#f2c66d;background:#302719;padding:10px;border-radius:8px}
+textarea{width:100%;min-height:110px;background:#0b1018;color:white;border:1px solid #536174;border-radius:9px;padding:12px;font-size:15px}
+button{width:100%;padding:14px;background:#c99b43;color:#111;border:0;border-radius:9px;font-weight:bold;font-size:16px;margin-top:12px}
+.result{font-size:20px;font-weight:bold;color:#e8bd61}
+small{color:#aaa;line-height:1.8}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>GOLD SNIPER AI PRO</h1>
+<p>منصة تحليل الذهب XAUUSD</p>
+</header>
+<main>
+<div class="card">
+<h2>لوحة التحكم</h2>
+<div class="status">● وضع تجريبي – لا توجد صفقات حقيقية</div>
+<p>السوق: XAUUSD</p>
+<p>الإطار الزمني المستهدف: M5</p>
+<p>محرك التحليل: Hybrid – قيد التطوير</p>
+</div>
+<div class="card">
+<h2>محرك التحليل الفني</h2>
+<p>أدخل أسعار الإغلاق من الأقدم إلى الأحدث، مفصولة بفواصل.</p>
+<textarea id="prices" placeholder="مثال: 2650,2651,2652,2653,..."></textarea>
+<button onclick="analyze()">تحليل الأسعار</button>
+<p id="result" class="result">بانتظار البيانات</p>
+<p id="details"></p>
+<small>النتيجة تعليمية أولية مبنية على EMA9 وEMA21 وRSI14، وليست توصية تداول.</small>
+</div>
+<div class="card">
+<h2>حالة التطوير</h2>
+<p>✓ واجهة المنصة الأولية</p>
+<p>✓ أداة تحليل فني محلية أولية</p>
+<p>◌ ربط بيانات السوق المباشرة – لم يُنفّذ</p>
+<p>◌ ربط MT5 – لم يُنفّذ</p>
+<p>◌ الذكاء الاصطناعي – لم يُنفّذ</p>
+</div>
+</main>
+<footer>GOLD SNIPER AI PRO © 2026</footer>
+<script>
+function ema(data,period){
+ let k=2/(period+1),v=data[0];
+ for(let i=1;i<data.length;i++)v=data[i]*k+v*(1-k);
+ return v;
+}
+function analyze(){
+ const data=document.getElementById("prices").value
+ .split(",").map(x=>Number(x.trim()));
+ const out=document.getElementById("result");
+ const details=document.getElementById("details");
+ if(data.length<22||data.some(x=>!Number.isFinite(x)||x<=0)){
+ out.textContent="بيانات غير كافية أو غير صحيحة";
+ details.textContent="أدخل 22 سعراً صحيحاً على الأقل.";
+ return;
+ }
+ const e9=ema(data,9),e21=ema(data,21);
+ let gains=0,losses=0;
+ for(let i=data.length-14;i<data.length;i++){
+  let d=data[i]-data[i-1];
+  if(d>0)gains+=d;else losses-=d;
+ }
+ let rs=losses===0?100:gains/losses;
+ let rsi=100-(100/(1+rs));
+ let trend=e9>e21?"ميل صاعد":e9<e21?"ميل هابط":"ميل محايد";
+ out.textContent=trend;
+ details.textContent="EMA9: "+e9.toFixed(3)+" | EMA21: "+e21.toFixed(3)+" | RSI14: "+rsi.toFixed(2);
+}
+</script>
+</body>
+</html>
